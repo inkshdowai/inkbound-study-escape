@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Inkbound Study — Escape Room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#0d1117;color:#e8e0cc;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid #2b3442;flex-wrap:wrap;gap:8px}
+h1{font-size:22px;margin:0;letter-spacing:.06em}h1 span{color:#c9a45c}
+.stats{font-size:14px;color:#9fb0c3}.stats b{color:#e8e0cc}
+main{display:grid;grid-template-columns:1fr 320px;gap:16px;padding:16px;max-width:1280px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+#room{position:relative;border:1px solid #2b3442;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#1a2230 0%,#141a26 55%,#0f141d 100%);aspect-ratio:16/10;min-height:420px}
+.moon{position:absolute;right:9%;top:8%;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff8e0,#e6d29a 60%,#c9a45c);box-shadow:0 0 60px 18px rgba(230,210,154,.25)}
+.window{position:absolute;right:5%;top:5%;width:22%;height:52%;border:3px solid #3a2f22;background:linear-gradient(180deg,rgba(70,100,140,.35),rgba(20,30,50,.15));border-radius:6px}
+.window:before,.window:after{content:"";position:absolute;background:#3a2f22}.window:before{left:50%;top:0;width:3px;height:100%}.window:after{top:50%;left:0;height:3px;width:100%}
+.floor{position:absolute;left:0;right:0;bottom:0;height:24%;background:repeating-linear-gradient(90deg,#241a12 0 90px,#1c140e 90px 92px);transform:perspective(300px) rotateX(38deg);transform-origin:bottom}
+.hot{position:absolute;border:1px dashed rgba(201,164,92,0);background:rgba(201,164,92,0);color:#e8e0cc;cursor:pointer;border-radius:10px;padding:6px;font-family:inherit;transition:.2s}
+.hot:hover,.hot:focus{border-color:rgba(201,164,92,.85);background:rgba(201,164,92,.12);outline:none}
+.hot .tag{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,100%);white-space:nowrap;font-size:12px;background:rgba(10,13,18,.85);padding:2px 8px;border-radius:20px;color:#d8c690;opacity:0;transition:.2s;pointer-events:none}
+.hot:hover .tag{opacity:1}
+.art{font-size:54px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#painting{left:4%;top:7%;width:24%;height:38%;background:linear-gradient(180deg,#d9e2d0,#a9bfa4 55%,#5f7a63);border:6px solid #4a3823}
+#painting .art{font-size:15px;color:#243024;letter-spacing:.35em}
+#shelf{left:31%;top:9%;width:20%;height:40%}
+.books{display:flex;gap:4px;align-items:flex-end;height:70%}.book{flex:1;border-radius:3px 3px 0 0;box-shadow:inset -4px 0 rgba(0,0,0,.25)}
+#clock{left:54%;top:6%;width:11%;height:22%}
+#desk{left:6%;bottom:9%;width:34%;height:30%}
+#cabinet{left:45%;bottom:10%;width:18%;height:36%}
+#plant{left:66%;bottom:8%;width:10%;height:28%}
+#door{right:3%;bottom:6%;width:15%;height:58%;background:linear-gradient(90deg,#3a2a1a,#4d3822 50%,#3a2a1a);border:4px solid #241a10}
+#door .knob{position:absolute;left:12%;top:52%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9a45c)}
+#rug{left:34%;bottom:2%;width:34%;height:13%;background:radial-gradient(ellipse,#6d2f2f 0%,#4c1f1f 70%);border-radius:50%}
+aside{background:#121824;border:1px solid #2b3442;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+#msg{min-height:96px;line-height:1.55;font-size:15px}
+#msg .clue{color:#d8c690}
+.inv{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
+.item{border:1px solid #c9a45c;color:#f0dca8;background:#1d2431;border-radius:10px;padding:8px 10px;cursor:pointer;font-family:inherit}
+.item.sel{background:#c9a45c;color:#161006;font-weight:bold}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.act{background:#1d2431;color:#e8e0cc;border:1px solid #44536a;border-radius:10px;padding:9px 13px;cursor:pointer;font-family:inherit}
+button.act:hover{border-color:#c9a45c}
+#pad{display:none;gap:8px;align-items:center}#pad input{width:110px;padding:9px;border-radius:8px;border:1px solid #44536a;background:#0d1117;color:#fff;font-size:17px;letter-spacing:.3em;text-align:center}
+#win{display:none;position:fixed;inset:0;background:rgba(5,8,12,.88);place-items:center;z-index:5}
+#win .card{background:#141b28;border:1px solid #c9a45c;border-radius:18px;padding:36px;text-align:center;max-width:440px;margin:16px}
+#win h2{color:#e9cf8f;margin-top:0}
+small{color:#8fa0b5;line-height:1.5}
+</style></head><body>
+<header><h1>THE <span>INKBOUND</span> STUDY</h1>
+<div class="stats">⏱ <b id="time">00:00</b> · Moves <b id="moves">0</b> · Hints <b id="hints">0</b></div></header>
+<main>
+<section id="room" aria-label="Escape room scene">
+<div class="window"></div><div class="moon"></div><div class="floor"></div>
+<button class="hot" id="painting"><div class="art">山<br>月<br>松</div><span class="tag">Ink painting</span></button>
+<button class="hot" id="shelf"><div class="books">
+<div class="book" style="height:82%;background:#7a2e2e"></div><div class="book" style="height:64%;background:#2e5a7a"></div>
+<div class="book" style="height:95%;background:#c9a45c"></div><div class="book" style="height:72%;background:#3f6b4f"></div>
+<div class="book" style="height:88%;background:#5b3a6e"></div></div><span class="tag">Bookshelf</span></button>
+<button class="hot" id="clock"><div class="art">🕰️</div><span class="tag">Wall clock</span></button>
+<button class="hot" id="desk"><div class="art">🗄️</div><span class="tag">Locked desk drawer</span></button>
+<button class="hot" id="cabinet"><div class="art">🗄️</div><span class="tag">Cabinet</span></button>
+<button class="hot" id="plant"><div class="art">🪴</div><span class="tag">Bonsai</span></button>
+<button class="hot" id="rug"><span class="tag">Rug</span></button>
+<button class="hot" id="door"><div class="knob"></div><span class="tag">Exit door</span></button>
+</section>
+<aside>
+<div id="msg">You wake in a moonlit scholar's study. The door is locked, and a note reads: <span class="clue">“Leave only by reading the room.”</span><br><br>Click objects to examine them. Select an inventory item, then click where to use it.</div>
+<div><small>INVENTORY</small><div class="inv" id="inv"><small>Empty</small></div></div>
+<div id="pad"><input id="code" maxlength="4" inputmode="numeric" placeholder="····"><button class="act" id="enter">Enter code</button></div>
+<div class="row"><button class="act" id="hint">💡 Hint</button><button class="act" id="restart">↺ Restart</button></div>
+<small>A complete offline escape room in one HTML file. No downloads, no account, no network.</small>
+</aside></main>
+<div id="win"><div class="card"><div style="font-size:56px">🌕</div><h2>You escaped the Inkbound Study</h2>
+<p id="final"></p><button class="act" onclick="location.reload()">Play again</button></div></div>
+<script>
+const $=id=>document.getElementById(id), msg=$('msg');
+let moves=0,hints=0,sel=null,inv=[],flags={},padTarget=null,t0=Date.now(),done=false;
+setInterval(()=>{if(done)return;let s=((Date.now()-t0)/1000)|0;$('time').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+function say(html){msg.innerHTML=html}
+function move(){moves++;$('moves').textContent=moves}
+function give(item,label){if(!inv.includes(item)){inv.push(item);renderInv()}say(label)}
+function renderInv(){$('inv').innerHTML=inv.length?'':'<small>Empty</small>';
+ inv.forEach(i=>{let b=document.createElement('button');b.className='item'+(sel===i?' sel':'');b.textContent=i;
+ b.onclick=()=>{sel=sel===i?null:i;renderInv();say(sel?`Selected <b>${i}</b>. Now click where to use it.`:'Item put away.')};$('inv').appendChild(b)})}
+function openPad(target,len){padTarget=target;$('pad').style.display='flex';$('code').maxLength=len;$('code').value='';$('code').focus()}
+function closePad(){$('pad').style.display='none';padTarget=null}
+const HINTS=[
+ 'Start with the painting. Its three characters are read top to bottom — and each hides a stroke count.',
+ 'Mountain 山 = 3 strokes, Moon 月 = 4, Pine 松 = 8. The desk drawer wants three digits.',
+ 'The drawer holds a brass key. Keys like cabinets.',
+ 'Inside the cabinet: a UV torch. Dark corners and paper love ultraviolet light.',
+ 'Shine the UV torch on the painting. Something was written between the characters.',
+ 'The clock stopped at a time worth remembering. Four digits, no colon.',
+ 'Under the rug is a floor safe. It wants the clock\u2019s four digits.',
+ 'The safe holds the iron door key. Select it, then click the exit door.'];
+$('hint').onclick=()=>{let h=HINTS[Math.min(hints,HINTS.length-1)];hints++;$('hints').textContent=hints;say('💡 '+h)};
+$('restart').onclick=()=>location.reload();
+$('enter').onclick=()=>{let v=$('code').value.trim();move();
+ if(padTarget==='desk'){ if(v==='348'){flags.desk=true;closePad();give('🗝️ Brass key','The drawer clicks open. Inside, on red silk, lies a <b>brass key</b>. Taken.')}
+  else say('The drawer lock buzzes. Wrong code. The painting seems to be watching you.')}
+ if(padTarget==='safe'){ if(v==='1147'){flags.safe=true;closePad();give('🔑 Iron key','The safe opens with a deep clunk. Inside: a heavy <b>iron key</b> — clearly the door key. Taken.')}
+  else say('The safe refuses. Four digits… something in this room stopped at exactly the right moment.')}};
+$('painting').onclick=()=>{move();
+ if(sel==='🔦 UV torch'){flags.uv=true;say('Under UV light, faint writing blooms between the characters: <span class="clue">“The clock remembers when the scholar left. The floor keeps what the clock remembers.”</span>');return}
+ say('An ink painting: 山 (mountain), 月 (moon), 松 (pine), brushed top to bottom. In the corner, tiny script: <span class="clue">“Count what the brush counts.”</span>')};
+$('shelf').onclick=()=>{move();say('Poetry, astronomy, tea. One spine is blank except for a moon phase chart. Nothing moves — the books are a red herring, or a very patient one.')};
+$('clock').onclick=()=>{move();flags.clock=true;say('The wall clock has stopped at <span class="clue">11:47</span>. Its pendulum is still, but someone wound it recently — the keyhole is bright with fresh scratches.')};
+$('desk').onclick=()=>{move();
+ if(flags.desk){say('The open drawer is empty now, except for red silk and the smell of camphor.');return}
+ say('A desk drawer with a <b>three-digit</b> code lock.');openPad('desk',3)};
+$('cabinet').onclick=()=>{move();
+ if(flags.cabinet){say('The cabinet holds folded robes and an empty torch-shaped groove in the dust.');return}
+ if(sel==='🗝️ Brass key'){flags.cabinet=true;give('🔦 UV torch','The brass key turns smoothly. Among folded robes sits a <b>UV torch</b>. Taken.');return}
+ say('A tall cabinet, locked. The keyhole is small and brass-coloured.')};
+$('plant').onclick=()=>{move();say('A bonsai pine, meticulously pruned. In its soil, a tiny ceramic sign: <span class="clue">“松 — eight strokes, and still growing.”</span>')};
+$('rug').onclick=()=>{move();
+ if(flags.safe){say('The floor safe stands open and empty.');return}
+ say('You roll back the rug. Beneath it: a floor safe with a <b>four-digit</b> keypad.');openPad('safe',4)};
+$('door').onclick=()=>{move();
+ if(sel==='🔑 Iron key'){done=true;let s=((Date.now()-t0)/1000)|0;
+  $('final').textContent=`Escaped in ${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')} · ${moves} moves · ${hints} hints used.`;
+  $('win').style.display='grid';return}
+ say('The exit door is solid ironwood with a heavy iron lock. It will not budge without its key.')};
+</script></body></html>
